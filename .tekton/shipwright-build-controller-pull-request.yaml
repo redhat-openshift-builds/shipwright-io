@@ -4,21 +4,22 @@ metadata:
   annotations:
     build.appstudio.openshift.io/repo: https://github.com/redhat-openshift-builds/shipwright-io?rev={{revision}}
     build.appstudio.redhat.com/commit_sha: "{{revision}}"
+    build.appstudio.redhat.com/pull_request_number: "{{pull_request_number}}"
     build.appstudio.redhat.com/target_branch: "{{target_branch}}"
     pipelinesascode.tekton.dev/max-keep-runs: "3"
     pipelinesascode.tekton.dev/on-cel-expression: |
-      event == "push" &&
+      event == "pull_request" &&
       target_branch == "main" &&
       (
-        files.all.exists(x, x.matches('.tekton/openshift-builds-image-bundler-push.yaml|.konflux/image-bundler')) ||
+        files.all.exists(x, x.matches('.tekton/shipwright-build-controller-1-25-pull-request.yaml|.konflux/controller')) ||
         event_title.startsWith("chore(deps): update build digest") ||
         files.all.exists(x, x.matches('^build/.*'))
       )
   labels:
-    appstudio.openshift.io/application: openshift-builds
-    appstudio.openshift.io/component: openshift-builds-image-bundler
+    appstudio.openshift.io/application: openshift-pipelines-1-25
+    appstudio.openshift.io/component: shipwright-build-controller-1-25
     pipelines.appstudio.openshift.io/type: build
-  name: openshift-builds-image-bundler-on-push
+  name: shipwright-build-controller-1-25-on-pull-request
   namespace: rh-openshift-builds-tenant
 spec:
   params:
@@ -27,9 +28,11 @@ spec:
     - name: revision
       value: "{{revision}}"
     - name: output-image
-      value: quay.io/redhat-user-workloads/rh-openshift-builds-tenant/openshift-builds-image-bundler:{{revision}}
+      value: quay.io/redhat-user-workloads/rh-openshift-builds-tenant/shipwright-build-controller-1-25:on-pr-{{revision}}
+    - name: image-expires-after
+      value: 5d
     - name: dockerfile
-      value: .konflux/image-bundler/Dockerfile
+      value: .konflux/controller/Dockerfile
     - name: build-source-image
       value: "true"
     - name: hermetic
@@ -38,8 +41,6 @@ spec:
       value:
         - linux/x86_64
         - linux/arm64
-        - linux/ppc64le
-        - linux/s390x
     - name: prefetch-input
       value: '{"packages": [{"type": "gomod", "path": "build"}]}'
     - name: enableSymlinkCheck
@@ -54,7 +55,7 @@ spec:
         value: /pipelines/konflux-build-multi-platform.yaml
     resolver: git
   taskRunTemplate:
-    serviceAccountName: build-pipeline-openshift-builds-image-bundler
+    serviceAccountName: build-pipeline-shipwright-build-controller-1-25
   workspaces:
     - name: git-auth
       secret:

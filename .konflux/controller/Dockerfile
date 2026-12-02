@@ -1,34 +1,34 @@
-FROM registry.redhat.io/ubi10/go-toolset@sha256:b9f867772f02ef0c8167b1ac327b615c9c6b06be16f5a42ea322597633d1d25e AS builder
+FROM registry.redhat.io/ubi9/go-toolset@sha256:03becdb9dd4e40dc65cd68fdf2c97e3a9ea513ef68990de6438ce67909c62d5d AS builder
 
 ENV GOEXPERIMENT=strictfipsruntime
 
 COPY build .
 
-RUN CGO_ENABLED=1 GO111MODULE=on go build -a -mod=vendor -ldflags="-s -w" -tags="strictfipsruntime" -o openshift-builds-controller ./cmd/shipwright-build-controller
+RUN CGO_ENABLED=1 GO111MODULE=on go build -a -mod=vendor -ldflags="-s -w" -tags="strictfipsruntime" -o controller ./cmd/shipwright-build-controller
 
-FROM registry.redhat.io/ubi10-minimal@sha256:d63890a635f8f19177bce1775f74f587a47f4456844f1392456c4e3673a48753
+FROM registry.redhat.io/ubi9/ubi-minimal-pqc@sha256:96833aa91862c13fe3a2df8c09c6321d5e71619bff1179ee1d71251174188c4a
 
 ENV PATH="$PATH:/ko-app"
 
-COPY --from=builder /opt/app-root/src/openshift-builds-controller .
+COPY --from=builder /opt/app-root/src/controller .
 COPY LICENSE /licenses/
 
 USER 1000
 
-ENTRYPOINT ["./openshift-builds-controller"]
+ENTRYPOINT ["./controller"]
 
 LABEL \
-    com.redhat.component="openshift-builds-controller" \
-    cpe="cpe:/a:redhat:openshift_builds:1.9::el10" \
-    description="Red Hat OpenShift Builds Controller" \
+    com.redhat.component="shipwright-build-controller" \
+    cpe="cpe:/a:redhat:openshift_pipelines:1.25::el9" \
+    description="Red Hat OpenShift Pipelines Shipwright Build Controller" \
     distribution-scope="public" \
-    io.k8s.description="Red Hat OpenShift Builds Controller" \
-    io.k8s.display-name="Red Hat OpenShift Builds Controller" \
+    io.k8s.description="Red Hat OpenShift Pipelines Shipwright Build Controller" \
+    io.k8s.display-name="Red Hat OpenShift Pipelines Shipwright Build Controller" \
     io.openshift.tags="builds,controller" \
-    maintainer="openshift-builds@redhat.com" \
-    name="openshift-builds/openshift-builds-controller-rhel10" \
+    maintainer="openshift-pipelines@redhat.com" \
+    name="openshift-pipelines/shipwright-build-controller-rhel9" \
     release="1" \
-    summary="Red Hat OpenShift Builds Controller" \
+    summary="Red Hat OpenShift Pipelines Shipwright Build Controller" \
     url="https://github.com/redhat-openshift-builds/shipwright-io" \
     vendor="Red Hat, Inc." \
-    version="v1.9.0"
+    version="v1.25.0"
