@@ -1,4 +1,4 @@
-FROM registry.redhat.io/ubi10/go-toolset@sha256:02110e644abc86921c5f96128c59531652482d950f5196a2d421e116d8834627 AS builder
+FROM registry.redhat.io/ubi10/go-toolset@sha256:f849d31b244fa3c304a8bc4f0b2138bb4894f442006d2bcc319bd7982fc358b4 AS builder
 
 ENV GOEXPERIMENT=strictfipsruntime
 
@@ -7,7 +7,7 @@ USER 0
 COPY hack/build-binary.sh build-binary.sh
 COPY cli cli
 
-RUN OUTPUT_DIR="/releases" VERSION="1.9.3" ./build-binary.sh
+RUN OUTPUT_DIR="/releases" VERSION="1.9.4" ./build-binary.sh
 
 LABEL \ 
     com.redhat.component="openshift-builds-client" \
@@ -19,10 +19,10 @@ LABEL \
     io.openshift.tags="builds,client" \
     maintainer="openshift-builds@redhat.com" \
     name="openshift-builds/openshift-builds-client-rhel10" \
-    release="4" \
+    release="5" \
     summary="Red Hat OpenShift Builds Client" \
     url="https://github.com/redhat-openshift-builds/shipwright-io" \
     vendor="Red Hat, Inc." \
-    version="v1.9.3"
+    version="v1.9.4"
 
 USER 65532:65532
